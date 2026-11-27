@@ -1,0 +1,33 @@
+# SkillSommelier 🍷
+
+**The smart Agent-Skill finder.** Tell it what you want to do, in any language, and it pours you the best
+[Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) (folders with a `SKILL.md`, for Claude Code, Codex, Cursor, Gemini CLI…),
+best first — and it **reads every skill before recommending it**.
+
+Sibling of [RepoSommelier](https://github.com/sanmiguelyt955/RepoSommelier) (repos) and [MCPSommelier](https://github.com/sanmiguelyt955/MCPSommelier) (connectors).
+
+```bash
+python3 skillsommelier.py "make launch videos with music synced to the beat"
+python3 skillsommelier.py "humanizar textos" --where cloud
+python3 skillsommelier.py --audit heygen-com/hyperframes/hyperframes   # security review of one skill
+python3 skillsommelier.py "..." --json                                 # for agents
+```
+
+## What makes it different
+1. **Security review of every skill.** A skill is text your agent obeys, so a bad one can make it misbehave. SkillSommelier reads the `SKILL.md` and the scripts it points to:
+   - ⛔ **dangerous** (never recommended): sends keys/env/SSH files somewhere, pipes a download into a shell, decodes hidden code, wipes files, tells the agent to hide things or skip permissions, hidden unicode, or is built to dodge anti-bot/captcha protections.
+   - ⚠️ **review**: phones home (telemetry), sudo, edits your shell profile, runs remote code at install time.
+2. **Real requirements only.** A skill itself is free and needs no GPU — but what it tells the agent to use might. It flags 💳 paid API keys, 🧱 heavy models/GPU, 🍎 macOS-only, 🪟 Windows-only **only when the SKILL.md really asks for it**. Like its siblings, those go to their own section **without losing points**, and what does not work where you are (`--where cloud`) goes to another.
+3. **Fake installs.** Millions of installs on a repo with a few dozen stars, or the same skill copied under many accounts → ⚠️.
+4. **Your skills first.** It reads `~/.claude/skills`, `./.claude/skills`, `--skills-dir` and `data/inventory.json`.
+5. **Many sources.** [skills.sh](https://skills.sh) (installs), [SkillsMP](https://skillsmp.com) (GitHub stars), GitHub code search (`filename:SKILL.md`), the official `anthropics/skills`, Hacker News, and YouTube (`--youtube`, through Firecrawl).
+6. **Family.** If no skill fits, it asks MCPSommelier and RepoSommelier (when they sit in sibling folders).
+
+## Score (0-100)
+relevance 35 · judge 20 (Gemini, optional; `GEMINI_API_KEY`) · you have it 15 · trust 15 (official vendor or stars; fake installs cut it) · safety 15.
+
+`--verdict owner/repo/skill good|bad "note"` teaches it what worked for you.
+
+Read-only: it never installs or runs what it finds. Install the one you choose with the command it prints (`npx skills add owner/repo --skill name`).
+
+MIT License.

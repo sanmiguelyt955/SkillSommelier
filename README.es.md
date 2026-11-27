@@ -1,0 +1,18 @@
+# SkillSommelier 🍷 (español)
+
+**El buscador inteligente de skills.** Le dices qué quieres hacer, en cualquier idioma, y te sirve las mejores skills
+(carpetas con `SKILL.md`) de la mejor a la peor, y **lee cada una antes de recomendarla**.
+
+```bash
+python3 skillsommelier.py "hacer videos de lanzamiento con música al ritmo"
+python3 skillsommelier.py --audit heygen-com/hyperframes/hyperframes
+```
+
+- **Revisión de seguridad:**
+  - ⛔ **Peligrosas, nunca se recomiendan:** mandan claves a otro lado, ejecutan descargas en la terminal, esconden código, borran archivos, le dicen a la IA que oculte cosas o se salte permisos, o sirven para saltarse protecciones anti-bots.
+  - ⚠️ **Hay que revisarlas:** mandan datos de uso, usan sudo o modifican tu terminal.
+- **Solo requisitos reales:** la skill es gratis y no pide GPU, pero lo que manda a usar sí puede. Marca 💳 (clave de paga), 🧱 (modelos pesados), 🍎 (solo Mac) o 🪟 (solo Windows) **solo si su `SKILL.md` lo pide**. Esas van aparte **sin perder puntos**.
+- **Instalaciones falsas:** millones de instalaciones con pocas estrellas, o la misma skill copiada en muchas cuentas → ⚠️.
+- **Tus skills primero.**
+- **Fuentes:** skills.sh, SkillsMP, GitHub, `anthropics/skills`, Hacker News y YouTube (`--youtube`).
+- **Familia:** si ninguna skill sirve, pregunta a MCPSommelier y a RepoSommelier.
