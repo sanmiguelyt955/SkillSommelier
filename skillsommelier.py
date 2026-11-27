@@ -440,7 +440,7 @@ def main():
             if Path(cmd[1]).exists():
                 try:
                     out = json.loads(subprocess.run(cmd, capture_output=True, text=True, timeout=400).stdout or "{}")
-                    family[name] = [p.get("title") or p.get("repo") for p in (out.get("picks") or out.get("results") or out.get("rows") or [])][:3]
+                    family[name] = [p.get("title") or p.get("repo") for p in (out.get("ranking") or [])][:3]
                 except Exception:
                     pass
 

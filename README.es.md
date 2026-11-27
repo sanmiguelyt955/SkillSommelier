@@ -16,3 +16,11 @@ python3 skillsommelier.py --audit heygen-com/hyperframes/hyperframes
 - **Tus skills primero.**
 - **Fuentes:** skills.sh, SkillsMP, GitHub, `anthropics/skills`, Hacker News y YouTube (`--youtube`).
 - **Familia:** si ninguna skill sirve, pregunta a MCPSommelier y a RepoSommelier.
+
+## 🧰 Kit para una meta (los tres buscadores juntos)
+`kit.py` convierte una meta en un kit completo: la parte en pasos y en cada paso da **solo lo que hace falta**
+(📦 repo, 🔌 conector, 🎓 skill o 🤖 nada si la IA lo hace sola). Respeta tus condiciones: **gratis** y **para monetizar**
+(marca ⛔ las licencias no comerciales).
+```bash
+python3 kit.py "quiero hacer videos animados gratis con IA y publicarlos en YouTube para monetizarlos" --where cloud
+```
