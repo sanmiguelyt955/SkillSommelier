@@ -396,7 +396,7 @@ def main():
         copies = len([x for x in by_skill.get(c["skill"].lower(), []) if (x.get("installs") or 0) > 10000])
         trust = (1.0 if owner in OFFICIAL else min(0.8, math.log10((c["stars"] or 0) + 1) / 5)) * (0.3 if fake else 1)
         safety = 0 if d else 0.5 if r else 1
-        pts = 35 * rel + 15 * (1 if have else 0) + 15 * trust + 15 * safety
+        pts = 35 * rel + 15 * (1 if have else 0) + 15 * trust + 15 * safety - (12 if fake else 0) - (4 if copies > 2 else 0)
         rows.append({"skill": c["skill"], "repo": c["repo"], "path": c.get("path"), "name": fm.get("name") or c["skill"],
                      "description": re.sub(r"\s+", " ", desc)[:160], "installs": inst, "stars": c["stars"], "src": c["src"],
                      "relevance": round(rel, 2), "pts": pts, "danger": d, "review": r, "needs": n, "have": have,
