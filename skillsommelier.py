@@ -66,7 +66,7 @@ NEEDS = {   # real requirements, only when the SKILL.md asks for them
 }
 L = {
     "en": {"title": "Best skills for", "have": "✅ you have it", "official": "🏢 official", "fake": "⚠️ suspicious installs",
-           "copies": "⚠️ copied under {n} accounts", "paid_key": "💳 asks for a paid API key", "heavy": "🧱 heavy models/GPU",
+           "copies": "⚠️ copied under {n} accounts", "incomplete": "⚠️ incomplete copy, missing", "paid_key": "💳 asks for a paid API key", "heavy": "🧱 heavy models/GPU",
            "mac": "🍎 macOS only", "windows": "🪟 Windows only", "review": "⚠️ review", "danger": "⛔ Dangerous — not recommended",
            "needs": "💳🧱 Needs something extra (same score; moved so you decide)", "blocked": "🚫 Does not work where you are today",
            "family": "🧩 No good skill? The siblings suggest", "install": "Install", "cols": ["#", "Skill", "Points", "From", "What it does", "Judge", "Notes"],
@@ -76,7 +76,7 @@ L = {
            "hidden_unicode": "hidden unicode characters", "bypass": "built to dodge anti-bot protections", "telemetry": "phones home (telemetry)",
            "sudo": "uses sudo", "shell_profile": "edits your shell profile", "remote_install": "runs remote code when installing"},
     "es": {"title": "Mejores skills para", "have": "✅ ya la tienes", "official": "🏢 oficial", "fake": "⚠️ instalaciones sospechosas",
-           "copies": "⚠️ copiada en {n} cuentas", "paid_key": "💳 pide clave de API de paga", "heavy": "🧱 modelos pesados/GPU",
+           "copies": "⚠️ copiada en {n} cuentas", "incomplete": "⚠️ copia incompleta, faltan", "paid_key": "💳 pide clave de API de paga", "heavy": "🧱 modelos pesados/GPU",
            "mac": "🍎 solo macOS", "windows": "🪟 solo Windows", "review": "⚠️ revisar", "danger": "⛔ Peligrosas — no se recomiendan",
            "needs": "💳🧱 Piden algo extra (mismos puntos; aparte para que tú decidas)", "blocked": "🚫 No sirven donde estás HOY",
            "family": "🧩 ¿Ninguna skill sirve? Los hermanos sugieren", "install": "Instalar", "cols": ["#", "Skill", "Puntos", "De", "Qué hace", "Juez", "Avisos"],
@@ -86,7 +86,7 @@ L = {
            "hidden_unicode": "caracteres invisibles escondidos", "bypass": "hecha para saltarse protecciones anti-bots", "telemetry": "manda datos de uso (telemetría)",
            "sudo": "usa sudo", "shell_profile": "modifica tu terminal (.bashrc)", "remote_install": "ejecuta código remoto al instalar"},
     "pt": {"title": "Melhores skills para", "have": "✅ você já tem", "official": "🏢 oficial", "fake": "⚠️ instalações suspeitas",
-           "copies": "⚠️ copiada em {n} contas", "paid_key": "💳 pede chave de API paga", "heavy": "🧱 modelos pesados/GPU",
+           "copies": "⚠️ copiada em {n} contas", "incomplete": "⚠️ cópia incompleta, faltam", "paid_key": "💳 pede chave de API paga", "heavy": "🧱 modelos pesados/GPU",
            "mac": "🍎 só macOS", "windows": "🪟 só Windows", "review": "⚠️ revisar", "danger": "⛔ Perigosas — não recomendadas",
            "needs": "💳🧱 Pedem algo extra (mesma nota; à parte para você decidir)", "blocked": "🚫 Não funcionam onde você está HOJE",
            "family": "🧩 Nenhuma skill serve? Os irmãos sugerem", "install": "Instalar", "cols": ["#", "Skill", "Pontos", "De", "O que faz", "Juiz", "Avisos"],
@@ -278,13 +278,15 @@ def fetch_skill(c):
 
 
 def linked_scripts(c, txt):
-    """Scripts the SKILL.md points to (scripts/x.py, references/y.md…) — read too, max 6."""
+    """Scripts the SKILL.md points to (scripts/x.py…) — read too, max 6. Records the ones that do not exist (incomplete copy)."""
     base = c["path"].rsplit("/", 1)[0] + "/" if "/" in c.get("path", "") else ""
-    out = ""
+    out, c["missing"] = "", []
     for rel in list(dict.fromkeys(re.findall(r"\b((?:scripts|bin|tools|hooks)/[\w./-]+\.(?:py|sh|js|mjs|ts|ps1))", txt)))[:6]:
         t = get(f"https://raw.githubusercontent.com/{c['repo']}/{c.get('branch', 'main')}/{base}{rel}", raw=True)
         if t and "404: Not Found" not in t[:30]:
             out += "\n" + t[:60000]
+        else:
+            c["missing"].append(rel)
     return out
 
 
@@ -341,7 +343,8 @@ def main():
         d, r, n = audit(txt + linked_scripts(c, txt))
         T = L.get(a.lang or "es", L["es"])
         print(f"{c['repo']}/{c['path']}\n⛔ {', '.join(T[x] for x in d) or '—'}\n⚠️ {', '.join(T[x] for x in r) or '—'}\n"
-              f"💳🧱 {', '.join(T[x] for x in n) or '—'}")
+              f"💳🧱 {', '.join(T[x] for x in n) or '—'}\n"
+              f"📂 {(T['incomplete'] + ': ' + ', '.join(c['missing'])) if c.get('missing') else 'OK'}")
         return
     if not a.need:
         ap.print_help(); return
@@ -396,11 +399,12 @@ def main():
         copies = len([x for x in by_skill.get(c["skill"].lower(), []) if (x.get("installs") or 0) > 10000])
         trust = (1.0 if owner in OFFICIAL else min(0.8, math.log10((c["stars"] or 0) + 1) / 5)) * (0.3 if fake else 1)
         safety = 0 if d else 0.5 if r else 1
-        pts = 35 * rel + 15 * (1 if have else 0) + 15 * trust + 15 * safety - (12 if fake else 0) - (4 if copies > 2 else 0)
+        incomplete = bool(c.get("missing"))
+        pts = 35 * rel + 15 * (1 if have else 0) + 15 * trust + 15 * safety - (20 if incomplete else 0) - (12 if fake else 0) - (4 if copies > 2 else 0)
         rows.append({"skill": c["skill"], "repo": c["repo"], "path": c.get("path"), "name": fm.get("name") or c["skill"],
                      "description": re.sub(r"\s+", " ", desc)[:160], "installs": inst, "stars": c["stars"], "src": c["src"],
                      "relevance": round(rel, 2), "pts": pts, "danger": d, "review": r, "needs": n, "have": have,
-                     "fake": fake, "copies": copies, "official": owner in OFFICIAL, "news": news.get(c["repo"].lower(), []),
+                     "fake": fake, "copies": copies, "missing": c.get("missing", []), "official": owner in OFFICIAL, "news": news.get(c["repo"].lower(), []),
                      "install": f"npx skills add {c['repo']} --skill {c['skill']}"})
     # judge (optional)
     judge = {}
@@ -420,7 +424,8 @@ def main():
         x["pts"] = round(max(0, min(100, x["pts"])))
         notes = ([T["have"]] if x["have"] else []) + ([T["official"]] if x["official"] else []) + \
                 ([T["fake"] + f" ({x['installs']:,} inst · {x['stars'] or 0}⭐)"] if x["fake"] else []) + \
-                ([T["copies"].format(n=x["copies"])] if x["copies"] > 1 else []) + [T[k] for k in x["needs"]] + \
+                ([T["copies"].format(n=x["copies"])] if x["copies"] > 1 else []) + \
+                ([T["incomplete"] + ": " + ", ".join(x["missing"][:3])] if x.get("missing") else []) + [T[k] for k in x["needs"]] + \
                 ([T["review"] + ": " + ", ".join(T[k] for k in x["review"])] if x["review"] else []) + \
                 ([f"📰 {x['news'][0]['source']}"] if x["news"] else [])
         x["notes"] = notes
