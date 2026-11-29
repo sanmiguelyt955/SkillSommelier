@@ -2,3 +2,4 @@ data/*
 !data/*.example.json
 __pycache__/
 data/solutions.json
+data/public-apis.json
